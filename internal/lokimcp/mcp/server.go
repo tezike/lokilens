@@ -865,9 +865,9 @@ func registerAWSTools(s *server.MCPServer, src *awsread.Source, h *mcpHandlers) 
 
 	s.AddTool(
 		mcp.NewTool("query_vpn_logs",
-			mcp.WithDescription("Run a CloudWatch Logs Insights query against the OpenVPN Access Server session log ("+awsread.VPNLogGroup+"). One JSON event per login attempt or finished session with fields session_id, username, real_ip, vpn_ip, auth (1 ok, 0 failed), error, start_time, duration, bytes_in, bytes_out, platform, version, gui_version. Only this log group can be queried."),
+			mcp.WithDescription("Run a CloudWatch Logs Insights query against the OpenVPN Access Server session log ("+awsread.VPNLogGroup+"). One JSON event per login attempt or finished session with fields session_id, username, ip_hash, proxied_ip_hash, vpn_ip, auth (1 ok, 0 failed), error, start_time, duration, bytes_in, bytes_out, platform, version, gui_version. Client IPs are not stored: ip_hash (VPN client) and proxied_ip_hash (web portal logins, where the client address shows as 127.0.0.1) are the first 8 hex characters, uppercase, of the SHA-256 of the IP, matching the flow-log IDs. Only this log group can be queried."),
 			mcp.WithReadOnlyHintAnnotation(true),
-			mcp.WithString("query", mcp.Required(), mcp.Description("Logs Insights query, e.g. 'fields @timestamp, username, real_ip, auth, error | filter real_ip = \"203.0.113.7\" | sort @timestamp desc'")),
+			mcp.WithString("query", mcp.Required(), mcp.Description("Logs Insights query, e.g. 'fields @timestamp, username, ip_hash, auth, error | filter ip_hash = \"6191C2BB\" | sort @timestamp desc'")),
 			mcp.WithString("start_time", mcp.Description("Start — relative like '24h ago' or RFC3339. Defaults to 24h ago")),
 			mcp.WithString("end_time", mcp.Description("End — 'now' or RFC3339. Defaults to now")),
 			mcp.WithNumber("limit", mcp.Description("Max rows, default 100, max 1000")),
