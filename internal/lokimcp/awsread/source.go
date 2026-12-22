@@ -18,7 +18,7 @@ func NewSource(runner Runner, cliPath, region string, auditLogger *audit.Logger)
 func (s *Source) Name() string        { return "AWS" }
 func (s *Source) Instruction() string { return systemInstruction }
 func (s *Source) Description() string {
-	return "Read-only AWS CLI access to EC2, ELBv2, Auto Scaling, CodeDeploy and Route 53"
+	return "Read-only AWS CLI access to EC2, ELBv2, Auto Scaling, CodeDeploy and Route 53, plus the VPN session log"
 }
 func (s *Source) Handlers() *ToolHandlers { return s.handlers }
 

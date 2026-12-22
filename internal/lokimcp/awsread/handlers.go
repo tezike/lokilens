@@ -34,14 +34,15 @@ var (
 func Services() []string { return append([]string(nil), allowedServices...) }
 
 type ToolHandlers struct {
-	runner  Runner
-	cliPath string
-	region  string
-	audit   *audit.Logger
+	runner       Runner
+	cliPath      string
+	region       string
+	audit        *audit.Logger
+	pollInterval time.Duration
 }
 
 func NewToolHandlers(runner Runner, cliPath, region string, auditLogger *audit.Logger) *ToolHandlers {
-	return &ToolHandlers{runner: runner, cliPath: cliPath, region: region, audit: auditLogger}
+	return &ToolHandlers{runner: runner, cliPath: cliPath, region: region, audit: auditLogger, pollInterval: time.Second}
 }
 
 func (h *ToolHandlers) fail(tool string, start time.Time, err error) error {

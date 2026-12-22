@@ -859,5 +859,30 @@ func registerAWSTools(s *server.MCPServer, src *awsread.Source, h *mcpHandlers) 
 		}),
 	)
 
-	h.logger.Info("registered AWS MCP tools", "count", 1)
+	if h.pii != nil {
+		h.setToolPII("query_vpn_logs", h.pii.Without("ipv4"))
+	}
+
+	s.AddTool(
+		mcp.NewTool("query_vpn_logs",
+			mcp.WithDescription("Run a CloudWatch Logs Insights query against the OpenVPN Access Server session log ("+awsread.VPNLogGroup+"). One JSON event per login attempt or finished session with fields session_id, username, real_ip, vpn_ip, auth (1 ok, 0 failed), error, start_time, duration, bytes_in, bytes_out, platform, version, gui_version. Only this log group can be queried."),
+			mcp.WithReadOnlyHintAnnotation(true),
+			mcp.WithString("query", mcp.Required(), mcp.Description("Logs Insights query, e.g. 'fields @timestamp, username, real_ip, auth, error | filter real_ip = \"203.0.113.7\" | sort @timestamp desc'")),
+			mcp.WithString("start_time", mcp.Description("Start — relative like '24h ago' or RFC3339. Defaults to 24h ago")),
+			mcp.WithString("end_time", mcp.Description("End — 'now' or RFC3339. Defaults to now")),
+			mcp.WithNumber("limit", mcp.Description("Max rows, default 100, max 1000")),
+			mcp.WithString("region", mcp.Description("AWS region, e.g. eu-west-1. Defaults to the server's configured region")),
+		),
+		h.wrap(func(ctx context.Context, args map[string]any) (any, error) {
+			return handlers.VPNLogs(ctx, awsread.VPNLogsInput{
+				Query:     stringArg(args, "query"),
+				StartTime: stringArg(args, "start_time"),
+				EndTime:   stringArg(args, "end_time"),
+				Limit:     intArg(args, "limit"),
+				Region:    stringArg(args, "region"),
+			})
+		}),
+	)
+
+	h.logger.Info("registered AWS MCP tools", "count", 2)
 }
